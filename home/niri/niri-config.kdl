@@ -161,3 +161,22 @@ binds {
     Mod+Shift+8 { move-column-to-workspace 8; }
     Mod+Shift+9 { move-column-to-workspace 9; }
 }
+
+animations {
+    slowdown 0.7
+    window-open {
+        spring damping-ratio=0.78 stiffness=800 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.78 stiffness=238 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=0.78 stiffness=238 epsilon=0.0001
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.78 stiffness=238 epsilon=0.0001
+    }
+    workspace-switch {
+        spring damping-ratio=0.8 stiffness=400 epsilon=0.0001
+    }
+}
