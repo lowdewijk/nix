@@ -159,9 +159,33 @@
       exec "$ghostty_bin" "$@"
     fi
 
-    cwd="$(find_deepest_cwd "$pid" || true)"
-    if [ -n "$cwd" ] && [ -d "$cwd" ]; then
+    # All Ghostty windows share a single process (gtk-single-instance), so the
+    # pid alone cannot tell which shell belongs to the focused window. Nushell
+    # sets the title to the cwd (optionally followed by "> command"), so prefer
+    # that.
+    title="$(printf '%s' "$focused_window" | "$jq_bin" -r '.title // empty')"
+    cwd="''${title%%> *}"
+    case "$cwd" in
+      "~") cwd="$HOME" ;;
+      "~/"*) cwd="$HOME/''${cwd#"~/"}" ;;
+    esac
+    if [ "''${cwd:0:1}" = "/" ] && [ -d "$cwd" ]; then
       exec "$ghostty_bin" +new-window --working-directory="$cwd" "$@"
+    fi
+
+    # Some programs (e.g. codex) title the window "<task> | <project dir name>".
+    # Match that name against the cwds of the processes under each shell.
+    project="''${title##* | }"
+    if [ "$project" != "$title" ] && [ -n "$project" ]; then
+      while IFS= read -r shell_pid; do
+        [ -n "$shell_pid" ] || continue
+        cwd="$(find_deepest_cwd "$shell_pid" || true)"
+        case "$cwd" in
+          */"$project" | */"$project"/*)
+            exec "$ghostty_bin" +new-window --working-directory="$cwd" "$@"
+            ;;
+        esac
+      done < <("$pgrep_bin" -P "$pid" || true)
     fi
 
     exec "$ghostty_bin" "$@"
