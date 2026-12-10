@@ -113,3 +113,6 @@ max_label_chars = 16
 
 [widget.udiskie]
 type = "aristides/udiskie:status"
+
+[audio]
+enable_overdrive = true
