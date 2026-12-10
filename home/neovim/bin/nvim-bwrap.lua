@@ -24,10 +24,11 @@ the safe-target rule above.
 
 The bubblewrapped Neovim still supports the things this config needs in normal
 use: the Neovim config itself, plugin/state/cache directories, the Nix store and
-system paths, optional Wayland clipboard access through the live socket, SSH
-config plus an optional SSH agent socket, `.venv/bin` on PATH, and temporary
-files under `/tmp`. When the target location looks unsafe, the launcher keeps
-the sandbox but forces `--clean` so plugins do not load.
+system paths, optional Wayland clipboard access through the live socket,
+`.venv/bin` on PATH, and temporary files under `/tmp`. It intentionally does
+not expose SSH configuration, known-host files, or an SSH agent. When the target
+location looks unsafe, the launcher keeps the sandbox but forces `--clean` so
+plugins do not load.
 ]]
 
 local extra_path = os.getenv("NVIM_BWRAP_LUA_PATH")
@@ -147,7 +148,6 @@ local home = assert(os.getenv("HOME"), "HOME must be set")
 local bwrap_bin = assert(os.getenv("NVIM_BWRAP_BWRAP_BIN"), "NVIM_BWRAP_BWRAP_BIN must be set")
 local neovim_bin = assert(os.getenv("NVIM_BWRAP_NEOVIM_BIN"), "NVIM_BWRAP_NEOVIM_BIN must be set")
 local repo_root = assert(os.getenv("NVIM_BWRAP_REPO_ROOT"), "NVIM_BWRAP_REPO_ROOT must be set")
-local sandboxed_ssh_bin = assert(os.getenv("NVIM_BWRAP_SANDBOXED_SSH_BIN"), "NVIM_BWRAP_SANDBOXED_SSH_BIN must be set")
 local xdg_runtime_dir = os.getenv("XDG_RUNTIME_DIR")
 local wayland_display = os.getenv("WAYLAND_DISPLAY")
 local wayland_socket = nil
@@ -168,8 +168,6 @@ local cwd = assert(capture_command({"pwd", "-P"}), "failed to resolve cwd")
 local workspace = cwd
 local extra_workspace_binds = {}
 local extra_target_binds = {}
-local ssh_auth_sock_binds = {}
-local ssh_auth_sock_env = {}
 
 -- If we are somewhere inside a git checkout, expose the full repo root. For
 -- git worktrees, the shared git dir may live elsewhere and needs its own bind.
@@ -197,12 +195,6 @@ if xdg_runtime_dir ~= nil and xdg_runtime_dir ~= "" and wayland_display ~= nil a
   if socket_exists(candidate_wayland_socket) then
     wayland_socket = candidate_wayland_socket
   end
-end
-
-local ssh_auth_sock = os.getenv("SSH_AUTH_SOCK")
-if ssh_auth_sock ~= nil and ssh_auth_sock ~= "" and socket_exists(ssh_auth_sock) then
-  add_bind_args(ssh_auth_sock_binds, "--bind", ssh_auth_sock, ssh_auth_sock)
-  set_env(ssh_auth_sock_env, "SSH_AUTH_SOCK", ssh_auth_sock)
 end
 
 -- The policy layer only cares about directories, so file arguments are reduced
@@ -260,7 +252,6 @@ local bwrap_args = {
   "--ro-bind", "/etc", "/etc",
   "--ro-bind", repo_root, repo_root,
   "--ro-bind", home .. "/.nix-profile", home .. "/.nix-profile",
-  "--dir", home .. "/.ssh",
   "--ro-bind", home .. "/.config/nvim", home .. "/.config/nvim",
   "--bind", workspace, workspace,
 }
@@ -276,16 +267,12 @@ end
 
 append_all(bwrap_args, extra_workspace_binds)
 append_all(bwrap_args, extra_target_binds)
-append_all(bwrap_args, ssh_auth_sock_binds)
 append_all(bwrap_args, {
   "--bind", home .. "/.local/share/nvim", home .. "/.local/share/nvim",
   "--bind", home .. "/.local/state/nvim", home .. "/.local/state/nvim",
   "--bind-try", home .. "/.cache/nvim", home .. "/.cache/nvim",
   "--bind-try", home .. "/.cache/uv", home .. "/.cache/uv",
   "--bind-try", home .. "/.codex", home .. "/.codex",
-  "--ro-bind-try", home .. "/.ssh/config", home .. "/.ssh/config",
-  "--ro-bind-try", home .. "/.ssh/known_hosts", home .. "/.ssh/known_hosts",
-  "--ro-bind-try", home .. "/.ssh/known_hosts2", home .. "/.ssh/known_hosts2",
 })
 
 set_env(bwrap_args, "VIRTUAL_ENV", cwd .. "/.venv")
@@ -299,9 +286,8 @@ end
 if wayland_display ~= nil and wayland_display ~= "" then
   set_env(bwrap_args, "WAYLAND_DISPLAY", wayland_display)
 end
-append_all(bwrap_args, ssh_auth_sock_env)
 local inherited_path = os.getenv("PATH") or ""
-local sandbox_path = cwd .. "/.venv/bin:" .. dirname(sandboxed_ssh_bin)
+local sandbox_path = cwd .. "/.venv/bin"
 if inherited_path ~= "" then
   sandbox_path = sandbox_path .. ":" .. inherited_path
 else

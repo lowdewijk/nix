@@ -20,23 +20,6 @@
     ];
   };
 
-  /*
-  Inside the Neovim bubblewrap, OpenSSH's default /etc/ssh/ssh_config path can fail
-  ownership checks on Nix store includes, so force ssh to start from the user config.
-  */
-  sandboxedSshBin = pkgs.writeShellScriptBin "ssh" ''
-    set -euo pipefail
-
-    if [[ -r "$HOME/.ssh/config" ]]; then
-      exec ${pkgs.openssh}/bin/ssh -F "$HOME/.ssh/config" "$@"
-    fi
-
-    exec ${pkgs.openssh}/bin/ssh \
-      -F /dev/null \
-      -o GlobalKnownHostsFile=/etc/ssh/ssh_known_hosts \
-      -o ForwardX11=no \
-      "$@"
-  '';
   nvimLuaPath = "${nvimBwrapRuntime}/lua/?.lua;${nvimBwrapRuntime}/lua/?/init.lua";
   nvimBwrapLauncher = "${nvimBwrapRuntime}/bin/nvim-bwrap.lua";
   nvimBwrapTestRunner = pkgs.writeShellScriptBin "test-nvim-bwrap" ''
@@ -58,8 +41,8 @@
   (i.e. a dot directory or directory outside of $HOME) then Neovim will launch without
   plugins to be safe (--clean).
 
-  ssh remote access is given to Neovim so I can sync-remote my workspace to another machine.
-  Neovim does not have access to my keys though, only my ssh socket and config.
+  SSH configuration, known-hosts, and agent access are deliberately not exposed
+  to Neovim.
 
   Some wayland support is given to neovim, so I can copy to the clipboard.
   */
@@ -79,7 +62,6 @@
         --set NVIM_BWRAP_LUA_PATH ${lib.escapeShellArg nvimLuaPath} \
         --set NVIM_BWRAP_NEOVIM_BIN ${lib.escapeShellArg "${pkgs.neovim-unwrapped}/bin/nvim"} \
         --set NVIM_BWRAP_REPO_ROOT ${lib.escapeShellArg repoRoot} \
-        --set NVIM_BWRAP_SANDBOXED_SSH_BIN ${lib.escapeShellArg "${sandboxedSshBin}/bin/ssh"} \
         --add-flags ${lib.escapeShellArg nvimBwrapLauncher}
     '';
   };

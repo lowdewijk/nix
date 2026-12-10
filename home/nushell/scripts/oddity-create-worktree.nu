@@ -12,26 +12,6 @@ def place_envrc [worktree_path: string dir_name: string] {
   ^direnv allow $full_path
 }
 
-def place_neoconf [worktree_name: string ml2_path: string] {
-  let neoconf = '{
-  "run-on-save": {
-    "commands": ["sync-training-3", "sync-training-4"],
-    "success_msg": "Synced ml2 {{WORKTREE_NAME}}"
-  },
-  "commands": {
-    "sync-training-4": {
-      "command":  "sync-remote",
-      "args":  ["oddity@training-4:~/lodewijk/ml2/worktrees/{{WORKTREE_NAME}}"],
-    },
-    "sync-training-3": {
-      "command":  "sync-remote",
-      "args":  ["oddity@training-3:~/lodewijk/ml2/worktrees/{{WORKTREE_NAME}}"],
-    }
-  }
-}' | str replace --all "{{WORKTREE_NAME}}" $worktree_name
-  $neoconf | save --force ($ml2_path | path join .neoconf.json)
-}
-
 def write_engine_scripts [worktree_path: string] {
   let worktree_name = ($worktree_path | path parse | get stem)
   mkdir ([$worktree_path engine .direnv bin] | path join)
@@ -112,8 +92,6 @@ def main [
   write_ml2_scripts $worktree_path
 
   let ml2_path = ($worktree_path | path join ml2)
-  place_neoconf $worktree_name $ml2_path 
-
   cd $ml2_path
   ^nix run .#install-precommit-hooks
 }
