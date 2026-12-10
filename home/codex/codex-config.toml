@@ -1,6 +1,6 @@
 personality = "pragmatic"
-model = "gpt-5.6-terra"
-model_reasoning_effort = "medium"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
 notify = ["nu", "/home/lobo/nix/home/codex/notify-finished.nu"]
 approvals_reviewer = "auto_review"
 
@@ -83,9 +83,16 @@ trust_level = "trusted"
 [projects."/home/lobo/notes"]
 trust_level = "trusted"
 
+[projects."/home/lobo/projects/kandinsky-video-tools"]
+trust_level = "trusted"
+
+[projects."/home/lobo/projects/spotify-downloader"]
+trust_level = "trusted"
+
 [notice.model_migrations]
 "gpt-5.3-codex" = "gpt-5.4"
 "gpt-5.4" = "gpt-5.6-terra"
+"gpt-5.6-sol" = "gpt-6.2-sol"
 
 [tui]
 vim_mode_default = true

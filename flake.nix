@@ -5,29 +5,29 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/27245c44440698c31d5b3ff0806e59c92ff30e3e";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/27245c44440698c31d5b3ff0806e59c92ff30e3e";
+    nixpkgs.url = "github:NixOS/nixpkgs/fbf2e03eba53eead771d8f6eecc70508654cfeaf";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/fbf2e03eba53eead771d8f6eecc70508654cfeaf";
     home-manager = {
-      url = "github:nix-community/home-manager/7b4c5ec4bedaf1e062bbc1bcaeddbc6bd242aa1b";
+      url = "github:nix-community/home-manager/2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
-      url = "github:noctalia-dev/noctalia-shell/0433e3f8517ffc615906f6a17ac824724353aefb";
+      url = "github:noctalia-dev/noctalia-shell/57982cbc1adaad1673a8c42f5795e286f9fb5194";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia-community-plugins = {
-      url = "github:noctalia-dev/community-plugins/f8a29282af82c6f385df98621740245e11c6900e";
+      url = "github:noctalia-dev/community-plugins/0f2765b7a1bce370571950b283f4071397ff2e64";
       flake = false;
     };
-    catppuccin.url = "github:catppuccin/nix/89b3eacf59d6b5eefbc2d69c3a4eb5aaf66d63bc";
+    catppuccin.url = "github:catppuccin/nix/aa70e775fdb4e998314dd64fb4cf66aeaa87f6dd";
     nix-ld = {
-      url = "github:Mic92/nix-ld/374abbdb640db0e965496ff38d045a871d3c2d57";
+      url = "github:Mic92/nix-ld/6b66b617858e1ae6d435a9592935910c11703fe8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents = {
-      url = "github:numtide/llm-agents.nix/2a6f134521edbf22992d89fdf97d417fb81c5334";
+      url = "github:numtide/llm-agents.nix/60037f203e5f2dd1f318318c93e78a9a5e42646a";
     };
-    codex-cli-nix.url = "github:sadjow/codex-cli-nix";
+    codex-cli-nix.url = "github:sadjow/codex-cli-nix/516132d5530980bb62b64244c266dcaa2c61a4af";
     niri-float-sticky = {
       url = "github:probeldev/niri-float-sticky/b3e79bd99bf99b993c3348f0051564f9d25f65e4";
       inputs.nixpkgs.follows = "nixpkgs";
