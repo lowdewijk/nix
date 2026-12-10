@@ -12,7 +12,6 @@
   desktopPackages = with pkgs; [
     kitty
     alacritty
-    zotero
     gimp
     zapzap
     vlc
@@ -34,16 +33,13 @@
     eza
     devenv
     fd # used by telescope
-    ffmpeg
     rclone
     sshfs # mount ssh disks
     nethogs # see what's eating up bandwidth
     htop # better top
-    colordiff # better diff
     ripgrep # recursively searches directories for a regex pattern
     jq # A lightweight and flexible command-line JSON processor
     yq-go # yaml processor https://github.com/mikefarah/yq
-    httpie # execute rest commands on the command line
     nix-index
     file
     which
@@ -53,8 +49,6 @@
     iftop # network monitoring
     pciutils # for inspecting hardware
     lsof # list open files
-    calc # calculate on the command line
-    bc # more calcuate on the command line tooling
     # archives
     zip
     xz

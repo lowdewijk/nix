@@ -32,6 +32,9 @@
         name = "subprocess",
         playback_only = false,
         args = {
+          -- Use the GTK and GLib libraries from Zenity's Nix closure.
+          "${pkgs.coreutils}/bin/env",
+          "-u", "LD_LIBRARY_PATH",
           "${pkgs.zenity}/bin/zenity",
           "--question",
           "--title=Delete current file?",
