@@ -30,6 +30,7 @@
     ./nushell.nix
     ./zoxide.nix
     ./carapace.nix
+    ./remmina/remmina.nix
   ];
 
   # never change this
