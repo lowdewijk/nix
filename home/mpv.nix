@@ -8,6 +8,8 @@
       osd-font-size = 14;
     };
     bindings = {
+      "1" = "set speed 1";
+      "2" = "set speed 2";
       h = "playlist-prev";
       l = "playlist-next";
       "f" = ''show-text "''${osd-ass-cc/0}{\\an8}''${filename}"'';
